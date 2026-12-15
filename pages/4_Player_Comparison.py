@@ -1,5 +1,6 @@
 
 import streamlit as st
+from dashboard_theme import page_header, show_chart, SERIES
 import pandas as pd
 import plotly.express as px
 from pathlib import Path
@@ -15,8 +16,7 @@ df = pd.read_csv(
     / "csgo_players_cleaned.csv"
 )
 
-st.title("🏆 Professional Player Comparison")
-st.caption("Compare historical CS:GO player statistics")
+page_header("🏆 Professional Player Comparison", "Compare historical CS:GO player statistics", filters=False)
 
 # Player selectors
 names = sorted(df["nickname"].unique())
@@ -71,7 +71,7 @@ comparison = pd.DataFrame({
 })
 
 st.subheader("Player Statistics")
-st.dataframe(comparison, hide_index=True, use_container_width=True)
+st.dataframe(comparison, hide_index=True, width="stretch")
 
 left, right = st.columns(2)
 
@@ -87,10 +87,11 @@ with left:
         x="Player",
         y="Rating",
         title="Player Rating Comparison",
+        color_discrete_sequence=SERIES,
         color="Player"
     )
-    fig1.update_layout(template="plotly_dark", showlegend=False)
-    st.plotly_chart(fig1, use_container_width=True)
+    fig1.update_layout(showlegend=False)
+    show_chart(fig1)
 
 # Chart 2: Damage per round
 with right:
@@ -107,10 +108,11 @@ with right:
         x="Player",
         y="Damage / Round",
         title="Damage per Round Comparison",
+        color_discrete_sequence=SERIES,
         color="Player"
     )
-    fig2.update_layout(template="plotly_dark", showlegend=False)
-    st.plotly_chart(fig2, use_container_width=True)
+    fig2.update_layout(showlegend=False)
+    show_chart(fig2)
 
 # Chart 3: K/D comparison
 st.subheader("K/D Performance")
@@ -127,11 +129,12 @@ fig3 = px.bar(
     kd_data,
     x="Player",
     y="K/D Ratio",
+    color_discrete_sequence=SERIES,
     color="Player",
     title="K/D Ratio Comparison"
 )
-fig3.update_layout(template="plotly_dark", showlegend=False)
-st.plotly_chart(fig3, use_container_width=True)
+fig3.update_layout(showlegend=False)
+show_chart(fig3)
 
 # Chart 4: Statistical correlation heatmap
 st.subheader("Performance Correlation")
@@ -149,10 +152,9 @@ correlation = df[numeric_columns].corr()
 fig4 = px.imshow(
     correlation,
     text_auto=".2f",
-    color_continuous_scale="RdBu",
+    color_continuous_scale=["#FBBF24", "#172033", "#38BDF8"],
     zmin=-1,
     zmax=1,
     title="Player Performance Correlation Heatmap"
 )
-fig4.update_layout(template="plotly_dark")
-st.plotly_chart(fig4, use_container_width=True)
+show_chart(fig4)

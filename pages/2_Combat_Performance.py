@@ -1,19 +1,9 @@
 
 import streamlit as st
+from dashboard_theme import page_header, show_chart, BLUE_SCALE, SERIES
 import pandas as pd
 import plotly.express as px
 from pathlib import Path
-
-def style_chart(fig):
-    fig.update_layout(
-        template="plotly_dark",
-        paper_bgcolor="#0B1120",
-        plot_bgcolor="#172033",
-        font=dict(color="#F8FAFC", size=13),
-        margin=dict(l=20, r=20, t=65, b=35),
-        height=400
-    )
-    return fig
 
 st.set_page_config(
     page_title="Combat Performance",
@@ -26,8 +16,7 @@ df = pd.read_csv(
     / "csgo_players_cleaned.csv"
 )
 
-st.title("🎯 Combat Performance Analysis")
-st.caption("Historical CS:GO professional player statistics")
+page_header("🎯 Combat Performance Analysis", "Historical CS:GO professional player statistics")
 
 # Country filter
 countries = st.sidebar.multiselect(
@@ -70,15 +59,14 @@ left, right = st.columns(2)
 with left:
     fig1 = px.scatter(
         df,
+        color_discrete_sequence=SERIES,
         x="total_kills",
         y="total_deaths",
         hover_name="nickname",
         hover_data=["rating", "maps_played"],
         title="Total Kills vs Total Deaths"
     )
-    fig1.update_layout(template="plotly_dark")
-    st.plotly_chart(fig1, use_container_width=True)
-
+    show_chart(fig1)
 
 with right:
     fig2 = px.histogram(
@@ -103,8 +91,7 @@ with right:
         xaxis_title="K/D Ratio"
     )
 
-    st.plotly_chart(style_chart(fig2), use_container_width=True)
-
+    show_chart(fig2)
 
 # Row 2
 left2, right2 = st.columns(2)
@@ -112,13 +99,13 @@ left2, right2 = st.columns(2)
 with left2:
     fig3 = px.scatter(
         df,
+        color_discrete_sequence=SERIES,
         x="damage_per_round",
         y="rating",
         hover_name="nickname",
         title="Damage per Round vs Rating"
     )
-    fig3.update_layout(template="plotly_dark")
-    st.plotly_chart(fig3, use_container_width=True)
+    show_chart(fig3)
 
 with right2:
     top_kd = df.nlargest(10, "kills_per_death")
@@ -128,18 +115,16 @@ with right2:
         x="nickname",
         y="kills_per_death",
         color="kills_per_death",
-        color_continuous_scale="Blues",
+        color_continuous_scale=BLUE_SCALE,
         title="Top 10 Players by K/D Ratio"
     )
     fig4.update_layout(
-        template="plotly_dark",
         coloraxis_showscale=False
     )
-    st.plotly_chart(fig4, use_container_width=True)
+    show_chart(fig4)
 
 # Row 3
 left3, right3 = st.columns(2)
-
 
 with left3:
     fig5 = px.histogram(
@@ -161,16 +146,15 @@ with left3:
         yaxis_title="Number of Players"
     )
 
-    st.plotly_chart(style_chart(fig5), use_container_width=True)
-
+    show_chart(fig5)
 
 with right3:
     fig6 = px.scatter(
         df,
+        color_discrete_sequence=SERIES,
         x="opening_kill_ratio",
         y="rating",
         hover_name="nickname",
         title="Opening Kill Ratio vs Rating"
     )
-    fig6.update_layout(template="plotly_dark")
-    st.plotly_chart(fig6, use_container_width=True)
+    show_chart(fig6)

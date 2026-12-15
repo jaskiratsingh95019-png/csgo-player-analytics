@@ -1,6 +1,8 @@
 
 import streamlit as st
+from dashboard_theme import page_header, show_chart, BLUE_SCALE
 import pandas as pd
+import plotly.express as px
 
 # Configure the dashboard
 st.set_page_config(
@@ -13,7 +15,10 @@ st.set_page_config(
 df = pd.read_csv("csgo_players_cleaned.csv")
 
 # Sidebar filters
-st.sidebar.title("🎮 Player Filters")
+page_header(
+    "🎮 CS:GO Professional Player Analytics",
+    "Explore historical player ratings, countries, ages and teams."
+)
 
 selected_countries = st.sidebar.multiselect(
     "Select Countries",
@@ -30,15 +35,6 @@ else:
 
 # Top 10 players from selected countries
 top_10 = filtered_df.nlargest(10, "rating")
-
-
-# Dashboard heading
-st.title("🎮 CS:GO Professional Player Analytics")
-st.write("Historical Professional Player Performance Dashboard")
-
-# Create KPI cards
-col1, col2, col3, col4 = st.columns(4)
-
 
 # Create KPI cards
 col1, col2, col3, col4 = st.columns(4)
@@ -62,63 +58,25 @@ preview_df = filtered_df.head(10).copy()
 
 preview_df.index = range(1, len(preview_df) + 1)
 
-st.dataframe(preview_df, use_container_width=True)
-
-import plotly.express as px
-
-# Custom dashboard styling
-st.markdown("""
-<style>
-.stApp {
-    background-color: #0B1120;
-    color: #F8FAFC;
-}
-
-[data-testid="stMetric"] {
-    background: #172033;
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid #334155;
-}
-
-[data-testid="stMetricValue"] {
-    color: #38BDF8;
-}
-
-h1, h2, h3 {
-    color: #F8FAFC !important;
-}
-</style>
-""", unsafe_allow_html=True)
+st.dataframe(preview_df, width="stretch")
 
 st.divider()
 
 st.subheader("🏆 Top 10 Professional Players")
-
-# Get the highest-rated players
-top_10 = df.nlargest(10, "rating")
 
 fig = px.bar(
     top_10,
     x="nickname",
     y="rating",
     color="rating",
-    color_continuous_scale="Blues",
+    color_continuous_scale=BLUE_SCALE,
     hover_data=["country", "kills_per_death", "maps_played"],
     title="Top 10 CS:GO Players by Rating"
 )
 
-fig.update_layout(
-    template="plotly_dark",
-    paper_bgcolor="#0B1120",
-    plot_bgcolor="#172033",
-    font_color="white",
-    coloraxis_showscale=False
-)
+fig.update_layout(coloraxis_showscale=False)
 
-st.plotly_chart(fig, use_container_width=True)
-
-
+show_chart(fig)
 
 # ----------------------------------------
 # PLAYER DEMOGRAPHICS
@@ -147,17 +105,15 @@ with chart1:
         orientation="h",
         title="Top 10 Countries by Player Count",
         color="Players",
-        color_continuous_scale="Blues"
+        color_continuous_scale=BLUE_SCALE
     )
 
     fig_country.update_yaxes(categoryorder="total ascending")
     fig_country.update_layout(
-        template="plotly_dark",
         coloraxis_showscale=False
     )
 
-    st.plotly_chart(fig_country, use_container_width=True)
-
+    show_chart(fig_country)
 
 # Chart 2: Age distribution
 with chart2:
@@ -180,7 +136,6 @@ with chart2:
     )
 
     fig_age.update_layout(
-        template="plotly_dark",
         xaxis_title="Player Age",
         yaxis_title="Number of Players",
         xaxis=dict(
@@ -192,8 +147,7 @@ with chart2:
         )
     )
 
-    st.plotly_chart(fig_age, use_container_width=True)
-
+    show_chart(fig_age)
 
 # ----------------------------------------
 # RATING AND TEAM ANALYSIS
@@ -203,7 +157,6 @@ st.divider()
 st.subheader("📊 Rating and Team Analysis")
 
 chart3, chart4 = st.columns(2)
-
 
 # Chart 3: Rating distribution
 with chart3:
@@ -223,15 +176,13 @@ with chart3:
     )
 
     fig_rating.update_layout(
-        template="plotly_dark",
         xaxis_title="Player Rating",
         yaxis_title="Number of Players",
         bargap=0.08,
         yaxis=dict(tickformat="d")
     )
 
-    st.plotly_chart(fig_rating, use_container_width=True)
-
+    show_chart(fig_rating)
 
 # Chart 4: Top 10 recorded teams
 with chart4:
@@ -253,13 +204,12 @@ with chart4:
         orientation="h",
         title="Top 10 Teams by Recorded Player Count",
         color="Players",
-        color_continuous_scale="Blues"
+        color_continuous_scale=BLUE_SCALE
     )
 
     fig_teams.update_yaxes(categoryorder="total ascending")
     fig_teams.update_layout(
-        template="plotly_dark",
         coloraxis_showscale=False
     )
 
-    st.plotly_chart(fig_teams, use_container_width=True)
+    show_chart(fig_teams)

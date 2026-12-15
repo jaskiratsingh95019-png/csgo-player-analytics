@@ -1,5 +1,6 @@
 
 import streamlit as st
+from dashboard_theme import page_header, show_chart, SERIES
 import pandas as pd
 import plotly.express as px
 from pathlib import Path
@@ -15,8 +16,7 @@ df = pd.read_csv(
     / "csgo_players_cleaned.csv"
 )
 
-st.title("📊 Weapon and Playstyle Analysis")
-st.caption("Historical CS:GO professional player statistics")
+page_header("📊 Weapon and Playstyle Analysis", "Historical CS:GO professional player statistics")
 
 # Sidebar filters
 countries = st.sidebar.multiselect(
@@ -68,13 +68,13 @@ with left:
 
     fig1 = px.pie(
         weapon_totals,
+        color_discrete_sequence=SERIES,
         names="Weapon",
         values="Kills",
         hole=0.5,
         title="Weapon Kill Distribution"
     )
-    fig1.update_layout(template="plotly_dark")
-    st.plotly_chart(fig1, use_container_width=True)
+    show_chart(fig1)
 
 # Chart 2: Top sniper players
 with right:
@@ -87,8 +87,7 @@ with right:
         title="Top 10 Players by Sniper Kills",
         color_discrete_sequence=["#38BDF8"]
     )
-    fig2.update_layout(template="plotly_dark")
-    st.plotly_chart(fig2, use_container_width=True)
+    show_chart(fig2)
 
 left2, right2 = st.columns(2)
 
@@ -96,14 +95,14 @@ left2, right2 = st.columns(2)
 with left2:
     fig3 = px.scatter(
         df,
+        color_discrete_sequence=SERIES,
         x="rifle_kills",
         y="sniper_kills",
         hover_name="nickname",
         hover_data=["maps_played", "rating"],
         title="Rifle Kills vs Sniper Kills"
     )
-    fig3.update_layout(template="plotly_dark")
-    st.plotly_chart(fig3, use_container_width=True)
+    show_chart(fig3)
 
 # Chart 4: Selected player weapon profile
 with right2:
@@ -126,5 +125,4 @@ with right2:
         title=f"{player} - Weapon Profile",
         color_discrete_sequence=["#38BDF8"]
     )
-    fig4.update_layout(template="plotly_dark")
-    st.plotly_chart(fig4, use_container_width=True)
+    show_chart(fig4)
